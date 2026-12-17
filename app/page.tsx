@@ -99,6 +99,7 @@ function Brand() {
 }
 
 export default function Home() {
+  const salesOnly = process.env.SALES_ONLY === "true"
   const url = appointmentLink(process.env.NEXT_PUBLIC_WHATSAPP)
   const action = url ? (
     <a className={s.action} href={url} target="_blank" rel="noopener noreferrer">
@@ -121,9 +122,15 @@ export default function Home() {
             <a href="#demonstracao">Como funciona</a>
             <a href="#duvidas">Dúvidas</a>
           </nav>
-          <Link className={s.login} href="/login">
-            Entrar no portal <ArrowUpRight size={17} />
-          </Link>
+          {salesOnly ? (
+            <a className={s.login} href="#demonstracao">
+              Ver demonstração <ArrowUpRight size={17} />
+            </a>
+          ) : (
+            <Link className={s.login} href="/login">
+              Entrar no portal <ArrowUpRight size={17} />
+            </Link>
+          )}
         </div>
       </header>
       <main>
@@ -256,9 +263,15 @@ export default function Home() {
       <footer className={s.wrap}>
         <Brand />
         <span>© {new Date().getFullYear()} Síndico IA</span>
-        <Link href="/login">
-          Acessar o portal <ArrowUpRight size={15} />
-        </Link>
+        {salesOnly ? (
+          <a href="#demonstracao">
+            Ver demonstração <ArrowUpRight size={15} />
+          </a>
+        ) : (
+          <Link href="/login">
+            Acessar o portal <ArrowUpRight size={15} />
+          </Link>
+        )}
       </footer>
     </div>
   )

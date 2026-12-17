@@ -4,7 +4,7 @@ A sequência acompanha o [backend](https://github.com/ppedroandrade/sindico-ia-b
 
 | Ordem | Mudança | Aceite |
 | --- | --- | --- |
-| 1 | Validar perfil que confirma pagamentos e separar ambiente de demonstração. Remover Pix fictício do piloto, condicionar ações à política da API e validar vencimentos no fuso do prédio. | Usuário sem permissão não vê ações de baixa e recebe recusa no servidor. |
+| 1 | Homologar a baixa administrativa e validar o fechamento mensal e os vencimentos no fuso do prédio. Definir estorno e conciliação. | Usuário sem permissão não vê ações de baixa e recebe recusa no servidor. |
 | 2 | Migrar a sessão após HTTPS, definir proteção contra CSRF com o backend, tratar renovação e revogação. Criar convite e recuperação com prazo. | Testes de navegador cobrem login, expiração, navegação por teclado e troca de senha. |
 | 3 | Homologar onboarding assistido, termos, canal de suporte e visibilidade de cada dado por perfil. Validar dispositivos móveis e conectividade ruim. | Síndico configura unidades, vincula moradores e confirma uma reserva. Nenhum dado da unidade vizinha aparece. |
 | 4 | Após isolamento na API, listar [vínculos](lib/tenancy/membership.ts), selecionar o condomínio e renovar o contexto de sessão. | Ao trocar de prédio, descartar estado, cancelar requisições anteriores e reconectar notificações. Testar abas simultâneas. |
