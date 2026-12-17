@@ -14,6 +14,7 @@ import { TimeSelect } from "@/components/ui/time-select"
 import { Calendar, Clock, Users, MapPin, Plus, X, CheckCircle2, AlertCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useState, useEffect } from "react"
+import { guestError } from "@/lib/reservations"
 import { ApiError, type CommonArea, type Reservation } from "@/lib/api"
 import { formatCurrency } from "@/lib/format"
 import { combineLocalDateAndTimeToISO, localDateOnlyToISO, toLocalDateInputValue } from "@/lib/date"
@@ -35,7 +36,6 @@ interface ResidentReservationsProps {
 export function ResidentReservations({ reservations, areas, onNewReservation, onCancel }: ResidentReservationsProps) {
   const { toast } = useToast()
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [userName, setUserName] = useState("")
   const [userUnit, setUserUnit] = useState("")
 
   // Form state
@@ -48,7 +48,6 @@ export function ResidentReservations({ reservations, areas, onNewReservation, on
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    setUserName(localStorage.getItem("userName") || "")
     setUserUnit(localStorage.getItem("userUnit") || "")
   }, [])
 
@@ -64,8 +63,8 @@ export function ResidentReservations({ reservations, areas, onNewReservation, on
     if (!startTime) errors.startTime = "Selecione o horário de início."
     if (!endTime) errors.endTime = "Selecione o horário de término."
     if (startTime && endTime && endTime <= startTime) errors.endTime = "O horário final deve ser depois do inicial."
-    const guestsNumber = Number.parseInt(guests, 10)
-    if (!guests || Number.isNaN(guestsNumber) || guestsNumber < 1) errors.guests = "Informe quantos convidados (mínimo 1)."
+    const error = guestError(guests, areas.find((area) => area.id === selectedArea)?.capacity)
+    if (error) errors.guests = error
     setFieldErrors(errors)
     return Object.keys(errors).length === 0
   }
@@ -82,7 +81,7 @@ export function ResidentReservations({ reservations, areas, onNewReservation, on
         date: localDateOnlyToISO(date),
         startTime: combineLocalDateAndTimeToISO(date, startTime),
         endTime: combineLocalDateAndTimeToISO(date, endTime),
-        guests: Number.parseInt(guests),
+        guests: Number(guests),
       })
 
       toast({
@@ -110,11 +109,12 @@ export function ResidentReservations({ reservations, areas, onNewReservation, on
   }
 
   const handleCancelReservation = async (id: string) => {
-    await onCancel(id)
-    toast({
-      title: "Reserva cancelada",
-      description: "Sua reserva foi cancelada com sucesso.",
-    })
+    try {
+      await onCancel(id)
+      toast({ title: "Reserva cancelada" })
+    } catch (err) {
+      toast({ title: "Não foi possível cancelar", description: err instanceof ApiError ? err.message : "Tente novamente.", variant: "destructive" })
+    }
   }
 
   const getStatusBadge = (status: string) => {

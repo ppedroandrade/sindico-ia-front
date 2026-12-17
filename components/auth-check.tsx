@@ -4,7 +4,7 @@ import type React from "react"
 
 import { useEffect, useState } from "react"
 import { useRouter, usePathname } from "next/navigation"
-import { apiRequest, type User } from "@/lib/api"
+import { ApiError, apiRequest, type User } from "@/lib/api"
 import { publishCurrentUser } from "@/components/auth-context"
 import { setPostLoginRedirect } from "@/lib/auth-redirect"
 
@@ -12,6 +12,8 @@ export function AuthCheck({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
   const [isChecking, setIsChecking] = useState(true)
+
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     let isMounted = true
@@ -25,7 +27,7 @@ export function AuthCheck({ children }: { children: React.ReactNode }) {
       const token = localStorage.getItem("token")
       if (!token) {
         setPostLoginRedirect(pathname)
-        router.push("/login")
+        router.replace("/login")
         return
       }
 
@@ -41,24 +43,34 @@ export function AuthCheck({ children }: { children: React.ReactNode }) {
         else localStorage.removeItem("userUnit")
         publishCurrentUser(fetchedUser)
 
-        const adminOnlyRoutes = ["/", "/usuarios", "/estrutura", "/relatorios", "/auditoria", "/configuracoes", "/limpeza/relatorios", "/areas-comuns"]
+        const adminOnlyRoutes = ["/painel", "/usuarios", "/estrutura", "/relatorios", "/auditoria", "/configuracoes", "/limpeza/relatorios", "/areas-comuns"]
         const isAdminRoute = adminOnlyRoutes.some((route) =>
-          route === "/" ? pathname === "/" : pathname.startsWith(route),
+          pathname === route || pathname.startsWith(route + "/"),
         )
 
-        if (fetchedUser.role !== "admin" && isAdminRoute) {
+        const isCleaningRoute = pathname === "/limpeza" || pathname.startsWith("/limpeza/")
+        if ((fetchedUser.role !== "admin" && isAdminRoute)
+          || (fetchedUser.role === "morador" && isCleaningRoute)
+          || (fetchedUser.role === "limpeza" && !isCleaningRoute && pathname !== "/conta")) {
           if (fetchedUser.role === "limpeza") {
-            router.push("/limpeza")
+            router.replace("/limpeza")
           } else {
-            router.push("/avisos")
+            router.replace("/avisos")
           }
+          return
         }
-      } catch {
-        localStorage.clear()
+        setIsChecking(false)
+      } catch (error) {
+        if (!isMounted) return
+        if (!(error instanceof ApiError) || ![401, 403].includes(error.status)) {
+          setFailed(true)
+          return
+        }
+        for (const key of ["token", "isAuthenticated", "userEmail", "userRole", "userName", "userUnit"]) {
+          localStorage.removeItem(key)
+        }
         setPostLoginRedirect(pathname, "session_expired")
-        router.push("/login")
-      } finally {
-        if (isMounted) setIsChecking(false)
+        router.replace("/login")
       }
     }
 
@@ -67,6 +79,12 @@ export function AuthCheck({ children }: { children: React.ReactNode }) {
       isMounted = false
     }
   }, [router, pathname])
+
+  if (failed) {
+    return <div role="alert" className="p-6 text-center">
+      Não foi possível verificar sua sessão. <button className="underline" onClick={() => window.location.reload()}>Tentar novamente</button>
+    </div>
+  }
 
   if (isChecking && pathname !== "/login") {
     return (

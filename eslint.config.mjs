@@ -13,6 +13,8 @@ const eslintConfig = [
   {
     ignores: [
       '.next/**',
+      'build/**',
+      '.sales-*/**',
       'node_modules/**',
       'next-env.d.ts',
       'components/ui/**', // componentes shadcn/ui gerados — não são código autoral

@@ -1,7 +1,6 @@
 import { DashboardLayout } from "@/components/dashboard-layout"
 import { GeneralSettings } from "@/components/general-settings"
 import { NotificationSettings } from "@/components/notification-settings"
-import { IntegrationSettings } from "@/components/integration-settings"
 
 export default function ConfiguracoesPage() {
   return (
@@ -15,7 +14,6 @@ export default function ConfiguracoesPage() {
         <div className="grid gap-6">
           <GeneralSettings />
           <NotificationSettings />
-          <IntegrationSettings />
         </div>
       </div>
     </DashboardLayout>

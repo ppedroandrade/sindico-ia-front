@@ -1,5 +1,6 @@
 "use client"
 
+import { ResidentLinks } from "@/components/resident-links"
 import { DashboardLayout } from "@/components/dashboard-layout"
 import { OperationsCrud } from "@/components/operations-crud"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -16,6 +17,7 @@ export default function EstruturaPage() {
         <Tabs defaultValue="units">
           <TabsList className="flex h-auto flex-wrap">
             <TabsTrigger value="units">Unidades</TabsTrigger>
+            <TabsTrigger value="residents">Moradores</TabsTrigger>
             <TabsTrigger value="parking">Vagas</TabsTrigger>
             <TabsTrigger value="vehicles">Veículos</TabsTrigger>
             <TabsTrigger value="pets">Pets</TabsTrigger>
@@ -24,7 +26,7 @@ export default function EstruturaPage() {
           <TabsContent value="units">
             <OperationsCrud
               title="Unidades"
-              description="Cadastro real de apartamentos/unidades"
+              description="Apartamentos e seus proprietários"
               endpoint="/operations/units"
               adminOnlyCreate
               fields={[
@@ -39,11 +41,12 @@ export default function EstruturaPage() {
                 { key: "number", label: "Unidade", render: (item) => `${item.block ? `${item.block}-` : ""}${item.number}` },
                 { key: "floor", label: "Andar" },
                 { key: "owner", label: "Proprietário", render: (item) => item.owner?.name ?? "-" },
-                { key: "parkingSpaces", label: "Vagas", render: (item) => item.parkingSpaces?.map((space: any) => space.code).join(", ") || "-" },
+                { key: "parkingSpaces", label: "Vagas", render: (item) => item.parkingSpaces?.map((space) => space.code).join(", ") || "-" },
               ]}
             />
           </TabsContent>
 
+          <TabsContent value="residents"><ResidentLinks /></TabsContent>
           <TabsContent value="parking">
             <OperationsCrud
               title="Vagas"

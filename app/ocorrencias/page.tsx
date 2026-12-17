@@ -42,6 +42,8 @@ const priorityLabels: Record<Occurrence["priority"], string> = {
   urgent: "Urgente",
 }
 
+type OccurrenceComment = {id:string;content:string;author?:{name:string}}
+
 export default function OcorrenciasPage() {
   const currentUser = useCurrentUser()
   const userRole = currentUser?.role ?? ""
@@ -54,7 +56,7 @@ export default function OcorrenciasPage() {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
-  const [comments, setComments] = useState<Record<string, any[]>>({})
+  const [comments, setComments] = useState<Record<string, OccurrenceComment[]>>({})
   const [commentText, setCommentText] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -129,7 +131,7 @@ export default function OcorrenciasPage() {
   }
 
   const loadComments = async (occurrenceId: string) => {
-    const loaded = (await apiRequest(`/operations/occurrences/${occurrenceId}/comments`)) as any[]
+    const loaded = (await apiRequest(`/operations/occurrences/${occurrenceId}/comments`)) as OccurrenceComment[]
     setComments((current) => ({ ...current, [occurrenceId]: loaded }))
   }
 

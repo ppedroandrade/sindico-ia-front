@@ -81,7 +81,7 @@ const moduleNames: Record<string, string> = {
   maintenance: "Manutenção",
   assembly: "Assembleias",
   settings: "Configurações",
-  aiConversation: "Chatbot / IA",
+  aiConversation: "Atendimento",
   database: "Sistema",
 };
 

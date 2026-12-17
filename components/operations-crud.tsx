@@ -37,7 +37,7 @@ export type CrudField = {
 
 type CrudAction = {
   label: string
-  onClick: (item: any, refresh: () => Promise<void>) => Promise<void> | void
+  onClick: (item: OperationRow, refresh: () => Promise<void>) => Promise<void> | void
   /** Only rendered for admins (e.g. actions that call an admin-only endpoint). */
   adminOnly?: boolean
 }
@@ -47,11 +47,11 @@ type OperationsCrudProps = {
   description: string
   endpoint: string
   fields: CrudField[]
-  columns: Array<{ key: string; label: string; render?: (item: any) => React.ReactNode }>
+  columns: Array<{ key: string; label: string; render?: (item: OperationRow) => React.ReactNode }>
   adminOnlyCreate?: boolean
   actions?: CrudAction[]
   /** Client-side filter applied after fetching, e.g. to show only completed items. */
-  filter?: (item: any) => boolean
+  filter?: (item: OperationRow) => boolean
   /** Hides the create form and edit/delete actions entirely, regardless of role. */
   readOnly?: boolean
 }
@@ -69,9 +69,9 @@ export function OperationsCrud({
   filter,
   readOnly = false,
 }: OperationsCrudProps) {
-  const [items, setItems] = useState<any[]>([])
+  const [items, setItems] = useState<OperationRow[]>([])
   const [users, setUsers] = useState<User[]>([])
-  const [units, setUnits] = useState<any[]>([])
+  const [units, setUnits] = useState<OperationRow[]>([])
   const [form, setForm] = useState<Record<string, string>>({})
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -79,7 +79,7 @@ export function OperationsCrud({
   const [error, setError] = useState<string | null>(null)
   const [role, setRole] = useState("")
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [deleteTarget, setDeleteTarget] = useState<any | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<OperationRow | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const { toast } = useToast()
 
@@ -91,7 +91,7 @@ export function OperationsCrud({
   const loadData = async (showLoading = false) => {
     if (showLoading) setIsLoading(true)
     try {
-      const data = (await apiRequest(endpoint)) as any[]
+      const data = (await apiRequest(endpoint)) as OperationRow[]
       setItems(filter ? data.filter(filter) : data)
       setError(null)
     } catch (err) {
@@ -106,9 +106,12 @@ export function OperationsCrud({
     loadData(true)
 
     async function loadSources() {
+      if (localStorage.getItem("userRole") !== "admin") return
       try {
         if (fields.some((field) => field.source === "users")) {
-          setUsers((await apiRequest("/users")) as User[])
+          setUsers(
+            ((await apiRequest("/users")) as User[]).filter((user) => user.active && user.role === "morador"),
+          )
         }
       } catch {
         setUsers([])
@@ -116,7 +119,7 @@ export function OperationsCrud({
 
       try {
         if (fields.some((field) => field.source === "units")) {
-          setUnits((await apiRequest("/operations/units")) as any[])
+          setUnits((await apiRequest("/operations/units")) as OperationRow[])
         }
       } catch {
         setUnits([])
@@ -127,7 +130,10 @@ export function OperationsCrud({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [endpoint])
 
-  const initialForm = useMemo(() => Object.fromEntries(visibleFields.map((field) => [field.name, ""])), [visibleFields])
+  const initialForm = useMemo(
+    () => Object.fromEntries(visibleFields.map((field) => [field.name, ""])),
+    [visibleFields],
+  )
 
   const buildPayload = () =>
     Object.fromEntries(
@@ -159,11 +165,13 @@ export function OperationsCrud({
     try {
       const payload = buildPayload()
 
-      const saved = await apiRequest(editingId ? `${endpoint}/${editingId}` : endpoint, {
+      const saved = (await apiRequest(editingId ? `${endpoint}/${editingId}` : endpoint, {
         method: editingId ? "PATCH" : "POST",
         body: JSON.stringify(payload),
-      })
-      setItems((current) => editingId ? current.map((item) => (item.id === editingId ? saved : item)) : [saved, ...current])
+      })) as OperationRow
+      setItems((current) =>
+        editingId ? current.map((item) => (item.id === editingId ? saved : item)) : [saved, ...current],
+      )
       setForm(initialForm)
       setEditingId(null)
       setFieldErrors({})
@@ -198,14 +206,14 @@ export function OperationsCrud({
     }
   }
 
-  const startEdit = (item: any) => {
+  const startEdit = (item: OperationRow) => {
     const nextForm = Object.fromEntries(
       visibleFields.map((field) => {
         const value = item[field.name]
-        if (field.type === "date" && value) return [field.name, toLocalDateTimeInputValue(value)]
+        if (field.type === "date" && value) return [field.name, toLocalDateTimeInputValue(String(value))]
         if (typeof value === "number") return [field.name, String(value)]
         if (typeof value === "boolean") return [field.name, String(value)]
-        return [field.name, value ?? ""]
+        return [field.name, String(value ?? "")]
       }),
     )
     setForm(nextForm)
@@ -238,11 +246,17 @@ export function OperationsCrud({
         field.source === "users"
           ? users.map((user) => ({ label: `${user.name} - ${user.email}`, value: user.id }))
           : field.source === "units"
-            ? units.map((unit) => ({ label: `${unit.block ? `${unit.block}-` : ""}${unit.number}`, value: unit.id }))
-            : field.options ?? []
+            ? units.map((unit) => ({
+                label: `${unit.block ? `${unit.block}-` : ""}${unit.number}`,
+                value: unit.id,
+              }))
+            : (field.options ?? [])
 
       return (
-        <Select value={form[field.name] || noneValue} onValueChange={(value) => setForm({ ...form, [field.name]: value })}>
+        <Select
+          value={form[field.name] || noneValue}
+          onValueChange={(value) => setForm({ ...form, [field.name]: value })}
+        >
           <SelectTrigger aria-invalid={invalid}>
             <SelectValue placeholder="Selecione" />
           </SelectTrigger>
@@ -281,7 +295,10 @@ export function OperationsCrud({
 
           <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-3">
             {visibleFields.map((field) => (
-              <div key={field.name} className={field.type === "textarea" ? "space-y-2 md:col-span-3" : "space-y-2"}>
+              <div
+                key={field.name}
+                className={field.type === "textarea" ? "space-y-2 md:col-span-3" : "space-y-2"}
+              >
                 <Label>{field.label}</Label>
                 {renderInput(field)}
                 {fieldErrors[field.name] && <p className="text-xs text-destructive">{fieldErrors[field.name]}</p>}
@@ -322,7 +339,9 @@ export function OperationsCrud({
               <thead>
                 <tr className="border-b text-left text-muted-foreground">
                   {columns.map((column) => (
-                    <th key={column.key} className="py-3 pr-4 font-medium">{column.label}</th>
+                    <th key={column.key} className="py-3 pr-4 font-medium">
+                      {column.label}
+                    </th>
                   ))}
                   {showActionsColumn && <th className="py-3 text-right font-medium">Ações</th>}
                 </tr>
@@ -341,16 +360,31 @@ export function OperationsCrud({
                           {actions
                             .filter((action) => !action.adminOnly || isAdmin)
                             .map((action) => (
-                              <Button key={action.label} size="sm" variant="outline" onClick={() => action.onClick(item, () => loadData(false))}>
+                              <Button
+                                key={action.label}
+                                size="sm"
+                                variant="outline"
+                                onClick={() => action.onClick(item, () => loadData(false))}
+                              >
                                 {action.label}
                               </Button>
                             ))}
                           {canManageRows && (
                             <>
-                              <Button size="icon" variant="ghost" onClick={() => startEdit(item)} aria-label="Editar">
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => startEdit(item)}
+                                aria-label="Editar"
+                              >
                                 <Pencil className="h-4 w-4" />
                               </Button>
-                              <Button size="icon" variant="ghost" onClick={() => setDeleteTarget(item)} aria-label="Excluir">
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => setDeleteTarget(item)}
+                                aria-label="Excluir"
+                              >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
                             </>
@@ -394,5 +428,33 @@ export function OperationsCrud({
 }
 
 export function StatusBadge({ value }: { value?: string }) {
-  return <Badge variant="outline">{value ?? "-"}</Badge>
+  const labels: Record<string, string> = {
+    scheduled: "Agendado",
+    checked_in: "Entrada registrada",
+    checked_out: "Saída registrada",
+    cancelled: "Cancelado",
+    received: "Recebida",
+    notified: "Morador avisado",
+    delivered: "Entregue",
+    returned: "Devolvida",
+    open: "Aberta",
+    quoted: "Orçada",
+    in_progress: "Em andamento",
+    completed: "Concluída",
+  }
+  return <Badge variant="outline">{value ? (labels[value] ?? value) : "-"}</Badge>
+}
+
+type OperationRow = {
+  id: string
+  [key: string]: unknown
+  unit?: { block?: string; number: string }
+  parkingSpaces?: { code: string }[]
+  resident?: User
+  requester?: User
+  user?: User
+  owner?: User
+  expectedAt?: string
+  createdAt?: string
+  status?: string
 }

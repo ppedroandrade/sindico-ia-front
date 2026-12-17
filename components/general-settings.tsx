@@ -24,7 +24,7 @@ export function GeneralSettings() {
 
   useEffect(() => {
     async function loadSettings() {
-      const settings = (await apiRequest("/operations/settings")) as any
+      const settings = (await apiRequest("/operations/settings")) as Omit<typeof form,"totalUnits"> & {totalUnits:number|null}
       setForm({
         name: settings.name ?? "",
         cnpj: settings.cnpj ?? "",
