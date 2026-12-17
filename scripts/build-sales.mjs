@@ -15,6 +15,7 @@ try {
     "app/home.module.css",
     "app/icon.svg",
     "components/product-tour.tsx",
+    "components/showroom.tsx",
     "components/theme-provider.tsx",
     "lib/appointment.ts",
     "public/condominio.webp",

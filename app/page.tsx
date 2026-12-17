@@ -17,7 +17,11 @@ import {
   Users,
   Wallet,
   Wrench,
+  Building2,
+  BarChart3,
+  MessageSquareText,
 } from "lucide-react"
+import { ProductExplorer, ProfilePreview, PageMotion } from "@/components/showroom"
 import { ProductTour } from "@/components/product-tour"
 import { appointmentLink } from "@/lib/appointment"
 import s from "./home.module.css"
@@ -59,9 +63,36 @@ const features = [
     "Limpeza e conferência",
     "Depois de cada reserva, a equipe confere os itens do ambiente e registra pendências para a administração.",
   ],
+  [
+    Building2,
+    "Unidades e garagem",
+    "Associe moradores e proprietários a cada unidade. Consulte vagas, veículos e pets nos cadastros do condomínio.",
+  ],
+  [
+    BarChart3,
+    "Relatórios e auditoria",
+    "Confira os valores pagos, pendentes e vencidos. Exporte o resumo em CSV e consulte as ações registradas pela administração.",
+  ],
+  [
+    MessageSquareText,
+    "Atendimento direto",
+    "O morador escreve para a administração e recebe a resposta no portal. O histórico fica na conversa para consultas futuras.",
+  ],
 ] as const
 
 const questions = [
+  [
+    "Como funciona a implantação?",
+    "Na apresentação, mapeamos unidades, áreas comuns e responsáveis. A implantação assistida começa pelo cadastro do condomínio e pela configuração dos acessos. Antes de convidar todos os moradores, a equipe valida os fluxos com um grupo pequeno.",
+  ],
+  [
+    "O que consigo acompanhar no financeiro?",
+    "A administração vê o total lançado, o que foi recebido e os valores em aberto, inclusive os vencidos. Também pode criar cobranças individuais ou em lote e exportar o resumo do condomínio em CSV.",
+  ],
+  [
+    "O que acontece quando duas pessoas querem reservar a mesma área?",
+    "Cada espaço aceita uma reserva ativa por dia. Se outra solicitação para a mesma data já estiver pendente ou confirmada, o sistema informa o conflito e o morador pode escolher outro dia.",
+  ],
   [
     "Cada morador tem seu próprio acesso?",
     "Sim. Com o acesso criado pela administração, cada morador consulta suas cobranças e reservas, recebe avisos e acompanha os chamados que abriu.",
@@ -108,22 +139,25 @@ export default function Home() {
       <ArrowUpRight size={17} />
     </a>
   ) : (
-    <a className={s.action} href="#demonstracao">
+    <a className={s.action} href="#painel">
       Explorar demonstração <ArrowDown size={18} />
     </a>
   )
   return (
-    <div className={s.home}>
+    <div id="site" className={s.home}>
+      <PageMotion />
       <header className={s.header}>
         <div className={s.wrap}>
           <Brand />
           <nav aria-label="Navegação da apresentação">
-            <a href="#recursos">Funcionalidades</a>
-            <a href="#demonstracao">Como funciona</a>
+            <a href="#painel">O sistema</a>
+            <a href="#recursos">Recursos</a>
+            <a href="#perfis">Perfis</a>
+            <a href="#demonstracao">Reservas</a>
             <a href="#duvidas">Dúvidas</a>
           </nav>
           {salesOnly ? (
-            <a className={s.login} href="#demonstracao">
+            <a className={s.login} href="#painel">
               Ver demonstração <ArrowUpRight size={17} />
             </a>
           ) : (
@@ -145,13 +179,13 @@ export default function Home() {
               em um só <em>lugar.</em>
             </h1>
             <p>
-              Do aviso no mural à prestação de contas, organize a rotina do condomínio e mantenha moradores e
-              equipe por dentro de cada atualização.
+              Controle cobranças, aprove reservas e acompanhe chamados sem procurar informações em planilhas e
+              grupos de mensagens. Cada morador tem seu próprio acesso.
             </p>
             <div className={s.links}>
               {action}
-              <a href={url ? "#demonstracao" : "#recursos"}>
-                {url ? "Ver como funciona" : "Ver funcionalidades"} <ArrowDown size={16} />
+              <a href={url ? "#painel" : "#recursos"}>
+                {url ? "Explorar o painel" : "Ver funcionalidades"} <ArrowDown size={16} />
               </a>
             </div>
           </div>
@@ -184,15 +218,16 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <ProductExplorer />
         <section className={s.resources} id="recursos">
           <div className={s.wrap}>
             <div className={s.kicker}>
               <i /> Funcionalidades
             </div>
             <h2>
-              O que acontece no prédio
+              Da portaria à prestação
               <br />
-              chega ao seu painel.
+              de contas.
             </h2>
             <div className={s.grid}>
               {features.map(([Icon, title, body]) => (
@@ -205,6 +240,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <ProfilePreview />
         <section id="demonstracao" className={s.demo}>
           <div className={s.wrap}>
             <div>
@@ -226,6 +262,38 @@ export default function Home() {
             <ProductTour />
           </div>
         </section>
+        <section className={s.onboarding} id="implantacao">
+          <div className={s.wrap}>
+            <div className={s.kicker}>
+              <i />
+              Implantação assistida
+            </div>
+            <h2>Como começar no seu prédio</h2>
+            <div className={s.timeline}>
+              {[
+                [
+                  "Conhecemos a rotina",
+                  "Na demonstração, conte quantas unidades o prédio tem e quais tarefas tomam mais tempo. Vamos percorrer esses fluxos juntos.",
+                ],
+                [
+                  "Organizamos os cadastros",
+                  "Com a administração, mapeamos blocos, unidades e áreas comuns. Definimos quem vai administrar o portal e quem fará as conferências.",
+                ],
+                [
+                  "Testamos com a equipe",
+                  "Um grupo inicial percorre reservas, atendimento e cobranças de exemplo. O síndico valida os acessos antes de ampliar o uso.",
+                ],
+              ].map(([title, body], i) => (
+                <article key={title}>
+                  <span>0{i + 1}</span>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+            {action}
+          </div>
+        </section>
         <section id="duvidas" className={`${s.wrap} ${s.faq}`}>
           <div>
             <div className={s.kicker}>
@@ -235,7 +303,7 @@ export default function Home() {
           </div>
           <div>
             {questions
-              .filter((_, index) => url || index !== 4)
+              .filter((_, index) => url || index !== questions.length - 1)
               .map(([question, answer]) => (
                 <details key={question}>
                   <summary>
@@ -255,6 +323,7 @@ export default function Home() {
                 Vamos conversar sobre
                 <br />o seu condomínio?
               </h2>
+              <p>Informe o número de unidades e o que você gostaria de ver na apresentação.</p>
             </div>
             {action}
           </div>
@@ -264,7 +333,7 @@ export default function Home() {
         <Brand />
         <span>© {new Date().getFullYear()} Síndico IA</span>
         {salesOnly ? (
-          <a href="#demonstracao">
+          <a href="#painel">
             Ver demonstração <ArrowUpRight size={15} />
           </a>
         ) : (

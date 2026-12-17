@@ -44,7 +44,12 @@ export function ProductTour() {
           Etapa {index + 1} de {steps.length}
         </small>
       </div>
-      <div aria-live="polite">
+      <div className={s.steps} aria-hidden="true">
+        {steps.map(([name], i) => (
+          <i key={name} data-filled={i <= index} />
+        ))}
+      </div>
+      <div aria-live="polite" key={index} className={s.stepBody}>
         <h3>{title}</h3>
         <p>{text}</p>
       </div>
