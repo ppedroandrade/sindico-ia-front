@@ -30,7 +30,10 @@ export default function HistoricoPage() {
 
   const cleaned = reservations
     .filter((r) => r.cleaningStatus === "cleaned")
-    .sort((a, b) => new Date(b.cleanedAt ?? b.updatedAt ?? 0).getTime() - new Date(a.cleanedAt ?? a.updatedAt ?? 0).getTime())
+    .sort(
+      (a, b) =>
+        new Date(b.cleanedAt ?? b.updatedAt ?? 0).getTime() - new Date(a.cleanedAt ?? a.updatedAt ?? 0).getTime(),
+    )
 
   return (
     <DashboardLayout>
@@ -40,6 +43,26 @@ export default function HistoricoPage() {
           <p className="text-sm sm:text-base text-muted-foreground">Áreas já limpas e conferidas</p>
         </div>
 
+        {!isLoading && !error && (
+          <div className="grid gap-3 sm:grid-cols-3">
+            {Object.entries({
+              "Limpezas registradas": reservations.filter((r) => r.cleaningStatus === "cleaned").length,
+              "Com divergências": reservations.filter((r) => r.cleaningStatus === "cleaned" && !r.itemsVerified)
+                .length,
+              "Aguardando limpeza": reservations.filter(
+                (r) =>
+                  ["confirmed", "completed"].includes(r.status) &&
+                  r.cleaningStatus === "pending" &&
+                  Date.parse(r.endTime) <= Date.now(),
+              ).length,
+            }).map(([label, total]) => (
+              <Card key={label} className="p-4">
+                <p className="text-muted-foreground text-sm">{label}</p>
+                <strong className="text-2xl">{total}</strong>
+              </Card>
+            ))}
+          </div>
+        )}
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Carregando...</p>
         ) : error ? (

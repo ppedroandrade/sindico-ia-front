@@ -1,4 +1,5 @@
 "use client"
+import Link from "next/link"
 
 import type React from "react"
 
@@ -143,20 +144,6 @@ export default function LoginPage() {
             Financeiro, reservas, ocorrências e portaria acessíveis para síndico, moradores e equipe de limpeza —
             cada um com sua própria visão.
           </p>
-          <dl className="grid grid-cols-3 gap-6 border-t border-sidebar-border pt-6 text-sm">
-            <div>
-              <dt className="font-heading text-2xl font-semibold text-sidebar-primary">3</dt>
-              <dd className="text-sidebar-foreground/60">perfis de acesso</dd>
-            </div>
-            <div>
-              <dt className="font-heading text-2xl font-semibold text-sidebar-primary">24/7</dt>
-              <dd className="text-sidebar-foreground/60">portaria e avisos</dd>
-            </div>
-            <div>
-              <dt className="font-heading text-2xl font-semibold text-sidebar-primary">1</dt>
-              <dd className="text-sidebar-foreground/60">painel para tudo</dd>
-            </div>
-          </dl>
         </div>
 
         <p className="relative text-xs text-sidebar-foreground/50">
@@ -235,12 +222,35 @@ export default function LoginPage() {
               {isLoading ? "Entrando..." : "Entrar"}
             </Button>
           </form>
+          {process.env.NEXT_PUBLIC_DEMO === "true" && (
+            <div className="rounded-xl border bg-muted/40 p-4">
+              <p className="mb-3 text-sm">Demonstração local · Preencha um perfil</p>
+              <div className="flex flex-wrap gap-2">
+                {Object.entries({ admin: "Administrador", morador: "Morador", limpeza: "Limpeza" }).map(
+                  ([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className="rounded-lg border bg-background px-3 py-2 text-sm hover:bg-muted"
+                      onClick={() => {
+                        setEmail(id + "@sindico.com")
+                        setPassword("Senha@123")
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+          )}
+          <Link href="/" className="block text-sm text-center underline underline-offset-4">
+            Voltar ao site
+          </Link>
 
           <div className="text-sm text-muted-foreground space-y-2 border-t pt-6">
             <p className="font-medium text-foreground">Use suas credenciais cadastradas</p>
-            <p>
-              Para criar seu acesso ou recuperar sua senha, entre em contato com o síndico.
-            </p>
+            <p>Para criar seu acesso ou recuperar sua senha, entre em contato com o síndico.</p>
           </div>
         </div>
       </div>

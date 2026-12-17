@@ -36,7 +36,6 @@ interface ResidentReservationsProps {
 export function ResidentReservations({ reservations, areas, onNewReservation, onCancel }: ResidentReservationsProps) {
   const { toast } = useToast()
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [userName, setUserName] = useState("")
   const [userUnit, setUserUnit] = useState("")
 
   // Form state
@@ -49,7 +48,6 @@ export function ResidentReservations({ reservations, areas, onNewReservation, on
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    setUserName(localStorage.getItem("userName") || "")
     setUserUnit(localStorage.getItem("userUnit") || "")
   }, [])
 

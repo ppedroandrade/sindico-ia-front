@@ -27,10 +27,10 @@ export function NotificationSettings() {
       description: "Alertar sobre pagamentos em atraso",
     },
     {
-      id: "chatbot-escalation",
-      title: "Escalação do Chatbot",
+      id: "messages",
+      title: "Atendimento",
       description:
-        "Notificar quando o chatbot não conseguir resolver uma questão",
+        "Receber mensagens dos moradores no portal",
     },
     {
       id: "operational-updates",

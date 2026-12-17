@@ -101,8 +101,8 @@ const adminNavigation = [
     icon: History,
   },
   {
-    name: "Chatbot / IA",
-    href: "/chatbot",
+    name: "Atendimento",
+    href: "/atendimento",
     icon: MessageSquare,
   },
   {
@@ -154,8 +154,8 @@ const moradorNavigation = [
     icon: Vote,
   },
   {
-    name: "Chatbot / IA",
-    href: "/chatbot",
+    name: "Atendimento",
+    href: "/atendimento",
     icon: MessageSquare,
   },
   {

@@ -48,7 +48,10 @@ export function AuthCheck({ children }: { children: React.ReactNode }) {
           pathname === route || pathname.startsWith(route + "/"),
         )
 
-        if (fetchedUser.role !== "admin" && isAdminRoute) {
+        const isCleaningRoute = pathname === "/limpeza" || pathname.startsWith("/limpeza/")
+        if ((fetchedUser.role !== "admin" && isAdminRoute)
+          || (fetchedUser.role === "morador" && isCleaningRoute)
+          || (fetchedUser.role === "limpeza" && !isCleaningRoute && pathname !== "/conta")) {
           if (fetchedUser.role === "limpeza") {
             router.replace("/limpeza")
           } else {

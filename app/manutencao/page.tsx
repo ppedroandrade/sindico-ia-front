@@ -10,7 +10,9 @@ export default function ManutencaoPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Manutenção</h1>
-          <p className="text-sm md:text-base text-muted-foreground">Ordens de serviço, prestadores e manutenções preventivas</p>
+          <p className="text-sm md:text-base text-muted-foreground">
+            Ordens de serviço, prestadores e manutenções preventivas
+          </p>
         </div>
 
         <OperationsCrud
@@ -23,6 +25,20 @@ export default function ManutencaoPage() {
             { name: "location", label: "Local" },
             { name: "vendor", label: "Prestador", adminOnly: true },
             { name: "estimatedCost", label: "Custo estimado", type: "number", adminOnly: true },
+            {
+              name: "status",
+              label: "Situação",
+              type: "select",
+              adminOnly: true,
+              options: [
+                { value: "open", label: "Aberta" },
+                { value: "quoted", label: "Orçada" },
+                { value: "scheduled", label: "Agendada" },
+                { value: "in_progress", label: "Em andamento" },
+                { value: "completed", label: "Concluída" },
+                { value: "cancelled", label: "Cancelada" },
+              ],
+            },
             { name: "scheduledAt", label: "Agendamento", type: "date" },
             { name: "description", label: "Descrição", type: "textarea", required: true },
           ]}
@@ -32,7 +48,11 @@ export default function ManutencaoPage() {
             { key: "location", label: "Local" },
             { key: "vendor", label: "Prestador" },
             { key: "status", label: "Status", render: (item) => <StatusBadge value={item.status} /> },
-            { key: "estimatedCost", label: "Custo", render: (item) => item.estimatedCost ? formatCurrency(Number(item.estimatedCost)) : "-" },
+            {
+              key: "estimatedCost",
+              label: "Custo",
+              render: (item) => (item.estimatedCost ? formatCurrency(Number(item.estimatedCost)) : "-"),
+            },
           ]}
         />
       </div>
