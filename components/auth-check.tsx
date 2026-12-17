@@ -43,9 +43,9 @@ export function AuthCheck({ children }: { children: React.ReactNode }) {
         else localStorage.removeItem("userUnit")
         publishCurrentUser(fetchedUser)
 
-        const adminOnlyRoutes = ["/", "/usuarios", "/estrutura", "/relatorios", "/auditoria", "/configuracoes", "/limpeza/relatorios", "/areas-comuns"]
+        const adminOnlyRoutes = ["/painel", "/usuarios", "/estrutura", "/relatorios", "/auditoria", "/configuracoes", "/limpeza/relatorios", "/areas-comuns"]
         const isAdminRoute = adminOnlyRoutes.some((route) =>
-          route === "/" ? pathname === "/" : pathname.startsWith(route),
+          pathname === route || pathname.startsWith(route + "/"),
         )
 
         if (fetchedUser.role !== "admin" && isAdminRoute) {

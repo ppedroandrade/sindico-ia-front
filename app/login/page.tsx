@@ -15,7 +15,7 @@ import { login } from "@/lib/login"
 import { consumePostLoginRedirect, consumeLoginReason } from "@/lib/auth-redirect"
 
 const roleRedirect: Record<UserRole, string> = {
-  admin: "/",
+  admin: "/painel",
   morador: "/avisos",
   limpeza: "/limpeza",
 }
@@ -67,7 +67,7 @@ export default function LoginPage() {
 
       toast({
         title: "Login realizado com sucesso!",
-        description: "Bem-vindo ao Síndico de IA",
+        description: "Bem-vindo ao Síndico IA",
         variant: "success",
       })
 
@@ -132,7 +132,7 @@ export default function LoginPage() {
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sidebar-primary">
             <Building2 className="h-6 w-6 text-sidebar-primary-foreground" />
           </div>
-          <span className="font-heading text-lg font-semibold">Síndico de IA</span>
+          <span className="font-heading text-lg font-semibold">Síndico IA</span>
         </div>
 
         <div className="relative max-w-md space-y-6">
@@ -160,7 +160,7 @@ export default function LoginPage() {
         </div>
 
         <p className="relative text-xs text-sidebar-foreground/50">
-          &copy; {new Date().getFullYear()} Síndico de IA. Plataforma de automação condominial.
+          &copy; {new Date().getFullYear()} Síndico IA. Gestão condominial.
         </p>
       </div>
 
@@ -170,8 +170,8 @@ export default function LoginPage() {
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <Building2 className="h-6 w-6 text-primary" />
             </div>
-            <h1 className="font-heading text-2xl font-semibold">Síndico de IA</h1>
-            <p className="text-sm text-muted-foreground">Plataforma de automação condominial inteligente</p>
+            <h1 className="font-heading text-2xl font-semibold">Síndico IA</h1>
+            <p className="text-sm text-muted-foreground">Portal do condomínio</p>
           </div>
 
           <div className="hidden space-y-1 lg:block">

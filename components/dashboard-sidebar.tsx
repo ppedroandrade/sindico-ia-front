@@ -32,7 +32,7 @@ import { useEffect, useState } from "react";
 const adminNavigation = [
   {
     name: "Resumo Geral",
-    href: "/",
+    href: "/painel",
     icon: LayoutDashboard,
   },
   {
@@ -274,11 +274,11 @@ export function DashboardSidebar({
             </div>
             <div className={cn("flex-1 min-w-0", isCollapsed && "hidden")}>
               <h1 className="font-heading text-base font-semibold leading-tight text-sidebar-foreground truncate">
-                Síndico de IA
+                Síndico IA
               </h1>
               <p className="text-xs text-sidebar-foreground/55 truncate">
                 {userRole === "admin"
-                  ? "Automação Condominial"
+                  ? "Gestão condominial"
                   : userRole === "limpeza"
                     ? "Limpeza"
                     : "Portal do Morador"}
