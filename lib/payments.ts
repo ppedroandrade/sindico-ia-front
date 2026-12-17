@@ -19,7 +19,7 @@ export function paymentReport(payments: Payment[], now = new Date()) {
       continue
     }
     pending += cents
-    if (new Date(payment.dueDate) < now) {
+    if (isPastDue(payment, now)) {
       overdue += cents
       defaulters.push(payment)
     }
@@ -28,4 +28,13 @@ export function paymentReport(payments: Payment[], now = new Date()) {
     summary: { total: (paid + pending) / 100, paid: paid / 100, pending: pending / 100, overdue: overdue / 100 },
     defaulters,
   }
+}
+
+export function canSettle(role: string, payment: Pick<Payment, "status">) {
+  return role === "admin" && payment.status !== "paid"
+}
+
+export function isPastDue(payment: Payment, now = new Date()) {
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(now)
+  return payment.status !== "paid" && payment.dueDate.slice(0, 10) < today
 }

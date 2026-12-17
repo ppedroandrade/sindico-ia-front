@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { DashboardLayout } from "@/components/dashboard-layout"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -14,7 +14,7 @@ import { DatePicker } from "@/components/ui/date-picker"
 import { ApiError, apiRequest, type Payment, type User } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
 import { useCurrentUser } from "@/components/auth-context"
-import { paymentReport, validAmount } from "@/lib/payments"
+import { canSettle, isPastDue, paymentReport, validAmount } from "@/lib/payments"
 import { formatCurrency } from "@/lib/format"
 import { localDateOnlyToISO } from "@/lib/date"
 import { CreditCard, DollarSign, Plus } from "lucide-react"
@@ -50,7 +50,7 @@ export default function FinanceiroPage() {
   const [batchFieldErrors, setBatchFieldErrors] = useState<Record<string, string>>({})
   const { toast } = useToast()
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setIsLoading(true)
     setError(null)
     try {
@@ -65,12 +65,11 @@ export default function FinanceiroPage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [userRole])
 
   useEffect(() => {
-    if (!currentUser) return
-    loadData()
-  }, [currentUser])
+    if (userRole) void loadData()
+  }, [userRole, loadData])
 
   const totals = report.summary
 
@@ -79,6 +78,7 @@ export default function FinanceiroPage() {
     if (!form.userId) errors.userId = "Selecione um morador."
     if (!validAmount(form.amount)) errors.amount = "Informe um valor positivo com até duas casas decimais."
     if (!form.dueDate) errors.dueDate = "Selecione a data de vencimento."
+    if (form.referenceMonth && !/^\d{4}-(0[1-9]|1[0-2])$/.test(form.referenceMonth)) errors.referenceMonth = "Use AAAA-MM."
     if (!form.type.trim()) errors.type = "Informe o tipo da cobrança."
     setFieldErrors(errors)
     return Object.keys(errors).length === 0
@@ -116,7 +116,7 @@ export default function FinanceiroPage() {
   }
 
   const markPaid = async (payment: Payment) => {
-    if (isSaving || !window.confirm(`Marcar ${formatCurrency(payment.amount)} como pago? Esta ação altera o saldo e não verifica o recebimento no banco.`)) return
+    if (!canSettle(userRole, payment) || isSaving || !window.confirm(`Marcar ${formatCurrency(payment.amount)} como pago? Confirme somente após conferir o recebimento de ${payment.user?.name ?? "este morador"} no extrato.`)) return
     setIsSaving(true)
     try {
       const updated = (await apiRequest(`/payments/${payment.id}/pay`, { method: "PATCH" })) as Payment
@@ -170,21 +170,12 @@ export default function FinanceiroPage() {
     }
   }
 
-  const showPix = async (paymentId: string) => {
-    try {
-      const pix = await apiRequest(`/payments/${paymentId}/pix`) as { note: string }
-      toast({ title: "Simulação de Pix sem valor bancário", description: pix.note, variant: "warning" })
-    } catch {
-      toast({ title: "Simulação indisponível", variant: "destructive" })
-    }
-  }
-
   return (
     <DashboardLayout>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Financeiro</h1>
-          <p className="text-sm md:text-base text-muted-foreground">Registros manuais de cobrança e pagamento. O Pix é demonstrativo e não movimenta dinheiro.</p>
+          <p className="text-sm md:text-base text-muted-foreground">A administração confirma os pagamentos após conferir o recebimento.</p>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
@@ -303,7 +294,7 @@ export default function FinanceiroPage() {
                 </div>
                 <div className="space-y-2">
                   <Label>Referência</Label>
-                  <Input placeholder="2026-05" value={batchForm.referenceMonth} onChange={(event) => setBatchForm({ ...batchForm, referenceMonth: event.target.value })} />
+                  <Input type="month" value={batchForm.referenceMonth} onChange={(event) => setBatchForm({ ...batchForm, referenceMonth: event.target.value })} />
                 </div>
               </div>
               <div className="flex justify-end">
@@ -340,7 +331,7 @@ export default function FinanceiroPage() {
               <div className="space-y-2">
                 {report.defaulters.slice(0, 8).map((item) => (
                   <div key={item.id} className="flex items-center justify-between rounded-lg border p-3 text-sm">
-                    <span>{item.user?.name ?? "Morador"} - {new Date(item.dueDate).toLocaleDateString("pt-BR")}</span>
+                    <span>{item.user?.name ?? "Morador"} - {new Date(item.dueDate).toLocaleDateString("pt-BR", {timeZone:"UTC"})}</span>
                     <span className="font-medium">{formatCurrency(Number(item.amount))}</span>
                   </div>
                 ))}
@@ -370,7 +361,7 @@ export default function FinanceiroPage() {
                   <TableHead>Vencimento</TableHead>
                   <TableHead>Valor</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
+                  {userRole === "admin" && <TableHead className="text-right">Ações</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -378,24 +369,23 @@ export default function FinanceiroPage() {
                   <TableRow key={payment.id}>
                     {userRole === "admin" && <TableCell>{payment.user?.name ?? "-"}</TableCell>}
                     <TableCell>{payment.type}</TableCell>
-                    <TableCell>{new Date(payment.dueDate).toLocaleDateString("pt-BR")}</TableCell>
+                    <TableCell>{new Date(payment.dueDate).toLocaleDateString("pt-BR", {timeZone:"UTC"})}</TableCell>
                     <TableCell>{formatCurrency(payment.amount)}</TableCell>
                     <TableCell>
                       <Badge variant={payment.status === "paid" ? "success" : "warning"}>
-                        {payment.status === "paid" ? "Pago" : "Pendente"}
+                        {payment.status === "paid" ? "Pago" : isPastDue(payment) ? "Vencido" : "Pendente"}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
-                      {payment.status !== "paid" && (
-                        <Button size="sm" variant="outline" disabled={isSaving} onClick={() => markPaid(payment)}>
-                          <DollarSign className="mr-2 h-4 w-4" />
-                          Registrar baixa
-                        </Button>
-                      )}
-                      <Button size="sm" variant="ghost" onClick={() => showPix(payment.id)}>
-                        Pix demonstrativo
-                      </Button>
-                    </TableCell>
+                    {userRole === "admin" && (
+                      <TableCell className="text-right">
+                        {canSettle(userRole, payment) ? (
+                          <Button size="sm" variant="outline" disabled={isSaving} onClick={() => markPaid(payment)}>
+                            <DollarSign className="mr-2 h-4 w-4" />
+                            Registrar baixa
+                          </Button>
+                        ) : payment.paidDate ? new Date(payment.paidDate).toLocaleDateString("pt-BR") : "Quitada"}
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </TableBody>

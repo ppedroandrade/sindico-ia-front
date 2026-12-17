@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { paymentReport, validAmount } from "./payments"
+import { canSettle, paymentReport, validAmount } from "./payments"
 
 it("atualiza saldo e inadimplência após baixa, sem somar vencidos duas vezes", () => {
   const now = new Date("2027-01-03")
@@ -16,4 +16,11 @@ it("atualiza saldo e inadimplência após baixa, sem somar vencidos duas vezes",
 it("aceita centavos e rejeita valores inválidos", () => {
   for (const input of ["", "0", "-2", "1.234", "Infinity", "1e5"]) expect(validAmount(input)).toBe(false)
   for (const input of ["0.01", "29.90", "135", "10,50"]) expect(validAmount(input)).toBe(true)
+})
+
+it("permite somente a primeira baixa pelo administrador", () => {
+  expect(canSettle("morador", {status:"pending"})).toBe(false)
+  expect(canSettle("limpeza", {status:"pending"})).toBe(false)
+  expect(canSettle("admin", {status:"overdue"})).toBe(true)
+  expect(canSettle("admin", {status:"paid"})).toBe(false)
 })
