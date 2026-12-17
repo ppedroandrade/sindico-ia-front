@@ -9,7 +9,6 @@ import { useEffect, useState } from "react"
 import { ApiError, apiRequest, type CommonArea, type Reservation, type ReservationStatus } from "@/lib/api"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { useToast } from "@/hooks/use-toast"
 import { useCurrentUser } from "@/components/auth-context"
 
 export type { Reservation } from "@/lib/api"
@@ -21,7 +20,6 @@ export default function ReservasPage() {
   const [areas, setAreas] = useState<CommonArea[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const { toast } = useToast()
 
   const loadData = async (showLoading = false) => {
     if (showLoading) setIsLoading(true)
@@ -146,10 +144,7 @@ export default function ReservasPage() {
           reservations={reservations}
           areas={areas}
           onNewReservation={handleNewReservation}
-          onCancel={async (id) => {
-            await handleCancel(id)
-            toast({ title: "Reserva cancelada", description: "Sua reserva foi cancelada com sucesso." })
-          }}
+          onCancel={handleCancel}
         />
       )}
     </DashboardLayout>

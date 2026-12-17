@@ -19,10 +19,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DatePicker } from "@/components/ui/date-picker"
 import { TimeSelect } from "@/components/ui/time-select"
 import { useToast } from "@/hooks/use-toast"
-import type { CommonArea, Reservation } from "@/lib/api"
+import { moveReservation } from "@/lib/reservations"
+import { ApiError, type CommonArea, type Reservation } from "@/lib/api"
 import {
   combineLocalDateAndTimeToISO,
-  localDateOnlyToISO,
   toLocalDateInputValue,
   toLocalTimeInputValue,
 } from "@/lib/date"
@@ -46,8 +46,18 @@ export function ReservationsList({ reservations, areas, onConfirm, onCancel, onE
       reservation.endTime,
     ).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
 
+  const tryChange = async (change: () => Promise<void>) => {
+    try {
+      await change()
+      return true
+    } catch (err) {
+      toast({ title: "Reserva não alterada", description: err instanceof ApiError ? err.message : "Tente novamente.", variant: "destructive" })
+      return false
+    }
+  }
+
   const handleConfirmClick = async (reservation: Reservation) => {
-    await onConfirm(reservation.id)
+    if (!(await tryChange(() => onConfirm(reservation.id)))) return
     toast({
       title: "Reserva confirmada",
       description: `A reserva de ${reservation.user.name} foi confirmada com sucesso.`,
@@ -55,7 +65,7 @@ export function ReservationsList({ reservations, areas, onConfirm, onCancel, onE
   }
 
   const handleCancelClick = async (reservation: Reservation) => {
-    await onCancel(reservation.id)
+    if (!(await tryChange(() => onCancel(reservation.id)))) return
     toast({
       title: "Reserva cancelada",
       description: `A reserva de ${reservation.user.name} foi cancelada.`,
@@ -70,7 +80,7 @@ export function ReservationsList({ reservations, areas, onConfirm, onCancel, onE
 
   const handleSaveEdit = async () => {
     if (editingReservation) {
-      await onEdit(editingReservation.id, editForm)
+      if (!(await tryChange(() => onEdit(editingReservation.id, editForm)))) return
       toast({
         title: "Reserva atualizada",
         description: "As alterações foram salvas com sucesso.",
@@ -81,7 +91,7 @@ export function ReservationsList({ reservations, areas, onConfirm, onCancel, onE
   }
 
   const handleDeleteClick = async (reservation: Reservation) => {
-    await onDelete(reservation.id)
+    if (!(await tryChange(() => onDelete(reservation.id)))) return
     toast({
       title: "Reserva excluída",
       description: `A reserva de ${reservation.user.name} foi excluída.`,
@@ -256,7 +266,7 @@ export function ReservationsList({ reservations, areas, onConfirm, onCancel, onE
                 <DatePicker
                   id="date"
                   value={editForm.date ? toLocalDateInputValue(editForm.date) : ""}
-                  onChange={(value) => setEditForm({ ...editForm, date: localDateOnlyToISO(value) })}
+                  onChange={(value) => setEditForm(moveReservation(editForm, value))}
                 />
               </div>
 
