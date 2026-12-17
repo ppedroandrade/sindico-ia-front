@@ -97,7 +97,7 @@ export default function UsuariosPage() {
   const validate = () => {
     const errors: Record<string, string> = {}
     if (!formData.name.trim()) errors.name = "Informe o nome completo."
-    if (!/^\d{11}$/.test(formData.cpf.replace(/\D/g, ""))) errors.cpf = "Informe um CPF válido com 11 dígitos."
+    if (formData.cpf.trim() && !/^\d{11}$/.test(formData.cpf.replace(/\D/g, ""))) errors.cpf = "Informe um CPF válido com 11 dígitos."
     if (!formData.email.trim() || !formData.email.includes("@")) errors.email = "Informe um e-mail válido."
     if (formData.password.length < 6) errors.password = "A senha deve ter pelo menos 6 caracteres."
     if (!formData.apartment.trim()) errors.apartment = "Informe o número do apartamento."
@@ -228,7 +228,7 @@ export default function UsuariosPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="cpf">CPF</Label>
+                <Label htmlFor="cpf">CPF (opcional)</Label>
                 <Input
                   id="cpf"
                   inputMode="numeric"
@@ -358,7 +358,7 @@ export default function UsuariosPage() {
                         {resident.username && <p className="text-xs text-muted-foreground">{resident.username}</p>}
                       </div>
                     </TableCell>
-                    <TableCell>{resident.cpf ?? "-"}</TableCell>
+                    <TableCell>{resident.cpf ? `***.***.***-${resident.cpf.slice(-2)}` : "-"}</TableCell>
                     <TableCell>{resident.apartment ?? "-"}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">

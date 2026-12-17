@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Building2, Eye, EyeOff, Lock, Mail, TriangleAlert } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { ApiError, apiRequest, type User, type UserRole } from "@/lib/api"
-import { consumePostLoginRedirect } from "@/lib/auth-redirect"
+import { ApiError, type UserRole } from "@/lib/api"
+import { login } from "@/lib/login"
+import { consumePostLoginRedirect, consumeLoginReason } from "@/lib/auth-redirect"
 
 const roleRedirect: Record<UserRole, string> = {
   admin: "/",
@@ -35,7 +36,7 @@ export default function LoginPage() {
   const { toast } = useToast()
 
   useEffect(() => {
-    const { reason } = consumePostLoginRedirect()
+    const reason = consumeLoginReason()
     if (reason === "session_expired") {
       setAlert({
         title: "Sessão expirada",
@@ -52,7 +53,7 @@ export default function LoginPage() {
     if (!email.trim() || !password) {
       setAlert({
         title: "Preencha os campos",
-        description: "Informe seu e-mail e sua senha para continuar.",
+        description: "Informe seu e-mail ou usuário e sua senha para continuar.",
         variant: "warning",
       })
       return
@@ -62,29 +63,7 @@ export default function LoginPage() {
     setIsLoading(true)
 
     try {
-      const response = await apiRequest("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      })
-
-      const { access_token: accessToken, user } = response as {
-        access_token: string
-        user?: User
-      }
-
-      localStorage.setItem("token", accessToken)
-      localStorage.setItem("isAuthenticated", "true")
-
-      if (user) {
-        localStorage.setItem("userEmail", user.email)
-        localStorage.setItem("userRole", user.role)
-        localStorage.setItem("userName", user.name ?? "")
-        if (user.apartment) {
-          localStorage.setItem("userUnit", user.apartment)
-        } else {
-          localStorage.removeItem("userUnit")
-        }
-      }
+      const user = await login(email, password)
 
       toast({
         title: "Login realizado com sucesso!",
@@ -93,8 +72,8 @@ export default function LoginPage() {
       })
 
       const { path: redirectPath } = consumePostLoginRedirect()
-      const destination = redirectPath ?? (user?.role ? roleRedirect[user.role] : "/")
-      router.push(destination)
+      const destination = redirectPath ?? roleRedirect[user.role]
+      router.replace(destination)
     } catch (error: unknown) {
       let title = "Não foi possível entrar"
       let description = "Não foi possível autenticar. Tente novamente."
@@ -106,7 +85,7 @@ export default function LoginPage() {
           description = "Não foi possível conectar ao servidor. Verifique sua internet e tente novamente."
         } else if (error.status === 401) {
           title = "Credenciais inválidas"
-          description = "E-mail ou senha incorretos. Verifique os dados e tente novamente."
+          description = "Usuário ou senha incorretos. Verifique os dados e tente novamente."
         } else if (error.status === 403) {
           title = "Conta desativada"
           description = error.message || "Esta conta foi desativada. Entre em contato com o síndico."
@@ -196,7 +175,7 @@ export default function LoginPage() {
           </div>
 
           <div className="hidden space-y-1 lg:block">
-            <h2 className="font-heading text-2xl font-semibold">Entrar na sua contaxx</h2>
+            <h2 className="font-heading text-2xl font-semibold">Entrar na sua conta</h2>
             <p className="text-sm text-muted-foreground">Use o email ou usuário cadastrado pelo síndico.</p>
           </div>
 
@@ -210,12 +189,14 @@ export default function LoginPage() {
 
           <form onSubmit={handleLogin} noValidate className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">E-mail ou usuário</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="email"
-                  type="email"
+                  type="text"
+                  autoComplete="username"
+                  autoCapitalize="none"
                   placeholder="seu@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -231,6 +212,7 @@ export default function LoginPage() {
                 <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="password"
+                  autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={password}
@@ -243,7 +225,6 @@ export default function LoginPage() {
                   onClick={() => setShowPassword((current) => !current)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                  tabIndex={-1}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -258,8 +239,7 @@ export default function LoginPage() {
           <div className="text-sm text-muted-foreground space-y-2 border-t pt-6">
             <p className="font-medium text-foreground">Use suas credenciais cadastradas</p>
             <p>
-              Caso ainda não tenha acesso, solicite ao síndico ou utilize o cadastro do portal para criar
-              um usuário.
+              Para criar seu acesso ou recuperar sua senha, entre em contato com o síndico.
             </p>
           </div>
         </div>

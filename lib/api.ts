@@ -23,7 +23,7 @@ function isJsonResponse(response: Response) {
 
 export async function apiRequest(path: string, options: RequestInit = {}) {
   const token =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    typeof window !== "undefined" && path !== "/auth/login" ? localStorage.getItem("token") : null;
 
   const headers = {
     "Content-Type": "application/json",
@@ -88,7 +88,7 @@ export type CommonArea = {
   pricePerHour: number;
   available: boolean;
   items: AreaItem[];
-  reservations?: Reservation[];
+  reservations?: Pick<Reservation, "id">[];
 };
 
 export type ReservationStatus =
@@ -112,12 +112,12 @@ export type Reservation = {
   observations?: string | null;
   createdAt: string;
   updatedAt?: string;
-  user: User;
+  user: Pick<User, "id" | "name" | "apartment">;
   area: CommonArea;
   cleaningStatus: CleaningStatus;
   cleanedAt?: string | null;
   cleanedById?: string | null;
-  cleanedBy?: Pick<User, "id" | "name" | "email" | "role" | "apartment"> | null;
+  cleanedBy?: Pick<User, "id" | "name" | "role" | "apartment"> | null;
   itemsVerified: boolean;
   cleaningNotes?: string | null;
 };

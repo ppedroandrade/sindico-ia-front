@@ -13,6 +13,7 @@ export function isSafeRedirectPath(path: string | null | undefined): path is str
   if (!path) return false
   if (!path.startsWith('/')) return false
   if (path.startsWith('//')) return false
-  if (path === '/login') return false
-  return true
+  if (path.includes('\\') || /[\r\n\t]/.test(path)) return false
+  const target = new URL(path, 'https://local.invalid')
+  return target.origin === 'https://local.invalid' && !/^\/login\/*$/.test(target.pathname) && !target.pathname.startsWith('//')
 }
