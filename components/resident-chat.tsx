@@ -77,15 +77,15 @@ export function ResidentChat() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Assistente virtual</h1>
-        <p className="text-sm md:text-base text-muted-foreground">Mensagens salvas no histórico real da aplicação</p>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Atendimento do condomínio</h1>
+        <p className="text-sm md:text-base text-muted-foreground">A administração responde por aqui. As mensagens ficam registradas. Evite enviar documentos e senhas.</p>
       </div>
 
       <Card className="h-[calc(100vh-12rem)] min-h-[32rem]">
         <CardHeader className="border-b p-4 md:p-6">
           <CardTitle className="flex items-center gap-2 text-base md:text-lg">
             <Bot className="h-4 w-4 md:h-5 md:w-5 text-primary" />
-            Chat com IA
+            Conversa com a administração
           </CardTitle>
         </CardHeader>
         <CardContent className="flex h-[calc(100%-4rem)] md:h-[calc(100%-5rem)] flex-col p-0">
